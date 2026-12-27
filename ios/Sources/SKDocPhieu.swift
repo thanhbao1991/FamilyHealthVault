@@ -124,6 +124,8 @@ enum SKDocPhieu {
         // Máy đọc hay bỏ dấu mũ của 10⁹/L: "109/L", "10°/L", "x109/L".
         s = SKRx.thay(#"(?i)\bx?10(?:\^|\*)?\s?(3|6|9|12)/(L|uL|µL|μL|mcL|mm3|mm³)\b"#, trong: s, bang: "10^$1/$2")
         s = SKRx.thay(#"(?i)\bx?10[°º]/L\b"#, trong: s, bang: "10^9/L")
+        // Máy đọc hay nuốt dấu gạch của đơn vị ngay sau kết quả: "31  UL", "126 mgdL", "7.2 mmolL".
+        s = SKRx.thay(#"(?<=\d)(\s{0,4})(mIU|IU|U|mg|g|µg|μg|ug|mcg|ng|pg|mmol|µmol|μmol|umol|nmol|pmol|G|T)[I1l]?(dL|mL|L)(?=\s|$)"#, trong: s, bang: "$1$2/$3")
         s = SKRx.thay(#"^\s*(?:\d{1,3}[.)]\s+|\d{1,2}\s{1,}(?=[A-Za-zÀ-ỹĐđ%#]))"#, trong: s, bang: "")
 
         guard let (ten, sauTen) = tachTen(s), ten.filter(\.isLetter).count >= 2 else { return nil }
@@ -186,7 +188,7 @@ enum SKDocPhieu {
         for m in mau {
             if let r = s.range(of: m, options: .regularExpression) {
                 let k = String(s[r]).trimmingCharacters(in: CharacterSet(charactersIn: " ()[]"))
-                s.removeSubrange(r)
+                s.replaceSubrange(r, with: "  ")   // giữ chỗ cách, kẻo cờ "H" dính vào đơn vị
                 return k
             }
         }
@@ -195,14 +197,14 @@ enum SKDocPhieu {
         if let r = cuoiCung(motPhia, s),
            SKRx.khop(#"\d|(?i:tính|tinh|positive|negative)"#, String(s[..<r.lowerBound])) {
             let k = String(s[r]).trimmingCharacters(in: CharacterSet(charactersIn: " ()[]"))
-            s.removeSubrange(r)
+            s.replaceSubrange(r, with: "  ")   // giữ chỗ cách, kẻo cờ "H" dính vào đơn vị
             return k
         }
         // Hai kết quả định tính trên một hàng: cái sau là khoảng ("Dương tính  Âm tính").
         let dt = #"(?i)(?:âm tính|am tinh|negative|non[- ]?reactive|not detected|không phát hiện|khong phat hien)\s*$"#
         if let r = s.range(of: dt, options: .regularExpression), tachDinhTinh(String(s[..<r.lowerBound])) != nil {
             let k = String(s[r]).trimmingCharacters(in: .whitespaces)
-            s.removeSubrange(r)
+            s.replaceSubrange(r, with: "  ")   // giữ chỗ cách, kẻo cờ "H" dính vào đơn vị
             return k
         }
         return nil

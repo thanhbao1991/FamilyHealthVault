@@ -26,6 +26,12 @@ final class DocPhieuTests: KiemThu {
         XCTAssertEqual(dong("CA 19-9  12  U/mL  < 37"), ["CA19-9", "12", "U/mL", "< 37"])
         XCTAssertEqual(dong("Vitamin B12  420  pg/mL  232-1245"), ["Vitamin B12", "420", "pg/mL", "232-1245"])
         XCTAssertEqual(dong("CRP  <0.6  mg/L  < 5"), ["CRP", "<0.6", "mg/L", "< 5"])
+        XCTAssertEqual(dong("Glucose  126  mg/dL  70 - 99  H"), ["Glucose", "126", "mg/dL", "70 - 99"])
+        XCTAssertEqual(dong("Potassium  3.1  L  3.5 - 5.1  mmol/L"), ["Potassium", "3.1", "mmol/L", "3.5 - 5.1"])
+        // Dấu gạch bị máy đọc nuốt mất (gặp thật với "U/L").
+        XCTAssertEqual(dong("ALT (SGPT)  31  UL  <40"), ["ALT (SGPT)", "31", "U/L", "<40"])
+        XCTAssertEqual(dong("Glucose  126  mgdL  70 - 99"), ["Glucose", "126", "mg/dL", "70 - 99"])
+        XCTAssertEqual(dong("MCV  88  fL  80 - 100"), ["MCV", "88", "fL", "80 - 100"])
     }
 
     func testBoQuaPhanDauPhieu() {
@@ -97,6 +103,7 @@ final class DocPhieuTests: KiemThu {
         guard case .success(let k) = await SKDocPhieu.doc([anh.jpegData(compressionQuality: 0.8)!], gioiTinh: "Nam") else { return XCTFail("không đọc được") }
         XCTAssertEqual(k.ketQuas.map(\.maChiSo), ["WBC", "HGB", "PLT", "GLU", "ALT", SKDanhMuc.maTuDo("Ferritin")])
         XCTAssertEqual(k.ketQuas.map(\.giaTri), [5.6, 142, 252, 7.2, 31, 350])
+        XCTAssertEqual(k.ketQuas[4].donVi, "U/L")
         XCTAssertEqual(k.ketQuas[0].thamChieuCao, 10)
         XCTAssertEqual(k.hoTenTrenPhieu, "Daniel Sample")
     }
