@@ -157,6 +157,7 @@ private struct SKBieuDoNhatKy: View {
                 .symbolSize(32)
         }
         .chartYScale(domain: .automatic(includesZero: false))
+        .chartXScale(range: .plotDimension(endPadding: 44))
     }
 
     private func mau(_ x: Diem, _ l: Loai) -> Color { l == .huyetAp && x.duong == T("Tâm trương", "Diastolic") ? SK.chinh : SK.sanHo }

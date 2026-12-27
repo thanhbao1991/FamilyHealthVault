@@ -116,6 +116,7 @@ struct SKBieuDo: View {
             dangChon
         }
         .chartYScale(domain: .automatic(includesZero: false))
+        .chartXScale(range: .plotDimension(endPadding: nho ? 0 : 44))   // chừa mép phải cho nhãn tháng cuối, kẻo cắt thành "T…"
         .chartXAxis(nho ? .hidden : .automatic)
         .chartYAxis(nho ? .hidden : .automatic)
         .accessibilityLabel(x.tenChiSo)
