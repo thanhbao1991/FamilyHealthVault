@@ -12,6 +12,11 @@ on:
         description: "Ký + tải lên App Store Connect (TestFlight)"
         type: boolean
         default: false
+      runner:
+        # GitHub lúc nghẽn máy Intel, lúc nghẽn máy arm ("not acquired by Runner") → đổi qua lại ở đây.
+        description: "Máy chạy (macos-15 | macos-15-intel | macos-26)"
+        type: string
+        default: macos-15
 
 permissions:
   contents: read
@@ -26,7 +31,7 @@ defaults:
 
 jobs:
   test:
-    runs-on: macos-15-intel
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     steps:
       - uses: actions/checkout@v7
       - name: Chọn Xcode 26 + XcodeGen
@@ -41,7 +46,7 @@ jobs:
 
   # Đi một vòng app trên máy ảo, ảnh từng bước: máy to (ảnh store) và máy nhỏ nhất.
   cham:
-    runs-on: macos-15-intel
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     strategy:
       fail-fast: false
       matrix:
@@ -60,7 +65,7 @@ jobs:
 
   phat_hanh:
     if: ${{ inputs.phat_hanh }}
-    runs-on: macos-15-intel
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     steps:
       - uses: actions/checkout@v7
       - name: Chọn Xcode 26 + XcodeGen
