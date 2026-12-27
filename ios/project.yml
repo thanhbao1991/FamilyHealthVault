@@ -1,0 +1,88 @@
+name: FamilyHealth
+options:
+  bundleIdPrefix: com.denncoffee
+  developmentLanguage: en
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  DEVELOPMENT_TEAM: ""
+  SWIFT_VERSION: "5.0"
+  TARGETED_DEVICE_FAMILY: "1"
+targets:
+  FamilyHealth:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+    info:
+      path: Sources/Info.plist
+      properties:
+        CFBundleDisplayName: Family Health
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        CFBundleLocalizations: [en, vi]
+        LSRequiresIPhoneOS: true
+        UILaunchScreen:
+          UIColorName: NenMo
+        UIUserInterfaceStyle: Light
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.medical
+        LSSupportsOpeningDocumentsInPlace: false
+        NSCameraUsageDescription: The camera is used to scan lab reports. Photos stay on this iPhone.
+        NSFaceIDUsageDescription: Face ID keeps your family's health records private.
+        NSPhotoLibraryUsageDescription: Choose photos of lab reports. They stay on this iPhone.
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.denncoffee.familyhealthvault.backup
+            UTTypeDescription: Family Health Folder backup
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [fhfolder]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Family Health Folder backup
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Owner
+            LSItemContentTypes: [com.denncoffee.familyhealthvault.backup]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.denncoffee.familyhealthvault
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        PROVISIONING_PROFILE_SPECIFIER: $(APP_PROFILE)
+  FamilyHealthTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: FamilyHealth
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.denncoffee.familyhealthvault.tests
+        GENERATE_INFOPLIST_FILE: YES
+  FamilyHealthUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: FamilyHealth
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.denncoffee.familyhealthvault.uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  FamilyHealth:
+    build:
+      targets:
+        FamilyHealth: all
+        FamilyHealthTests: [test]
+    test:
+      targets: [FamilyHealthTests]
+  ChamThu:
+    build:
+      targets:
+        FamilyHealth: all
+        FamilyHealthUITests: [test]
+    test:
+      targets: [FamilyHealthUITests]

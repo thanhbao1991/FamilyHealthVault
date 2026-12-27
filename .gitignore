@@ -1,0 +1,6 @@
+.DS_Store
+*.xcodeproj
+ios/Sources/Info.plist
+ios/build/
+store/anh/
+__pycache__/

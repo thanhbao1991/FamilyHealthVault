@@ -1,0 +1,127 @@
+name: iOS
+
+# Máy dev là Windows, không có Xcode → build/test/ký chạy trên máy macOS của GitHub (chép khung từ AnimalGifts).
+# push: test + đi một vòng app có ảnh. workflow_dispatch phat_hanh=true: ký thật + tải lên App Store Connect.
+on:
+  push:
+    branches: [main]
+    paths: ["ios/**", "tools/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+    inputs:
+      phat_hanh:
+        description: "Ký + tải lên App Store Connect (TestFlight)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  XCODEGEN_VERSION: "2.49.0"
+  XCODEGEN_SHA256: "ae5598b33a19ad1e23e775d6648f97375c3529c970905f489358a21055b65e53"
+
+defaults:
+  run:
+    working-directory: ios
+
+jobs:
+  test:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v7
+      - name: Chọn Xcode 26 + XcodeGen
+        run: bash ../tools/ci_chuan_bi.sh
+      - name: Test
+        run: |
+          set -eo pipefail
+          UDID=$(xcrun simctl list devices available | grep -m1 -E 'iPhone [0-9]+ \(' | grep -oE '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}')
+          xcodebuild test -project FamilyHealth.xcodeproj -scheme FamilyHealth -destination "id=$UDID" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO | tee /tmp/log.txt | grep -E "error:|warning: unre|Test Case.*(failed|passed|skipped)|Executed|VISION|\*\* " | head -200
+
+  # Đi một vòng app trên máy ảo, ảnh từng bước: máy to (ảnh store) và máy nhỏ nhất.
+  cham:
+    runs-on: macos-15-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        may: [to, nho]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Chọn Xcode 26 + XcodeGen
+        run: bash ../tools/ci_chuan_bi.sh
+      - name: Đi một vòng
+        run: bash ../tools/cham.sh ${{ matrix.may }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: cham-${{ matrix.may }}
+          path: /tmp/cham
+
+  phat_hanh:
+    if: ${{ inputs.phat_hanh }}
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v7
+      - name: Chọn Xcode 26 + XcodeGen
+        run: bash ../tools/ci_chuan_bi.sh
+      - name: Số bản build
+        run: /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${{ github.run_number }}" Sources/Info.plist
+      - name: Nạp chứng chỉ + hồ sơ ký
+        env:
+          CERTIFICATE_BASE64: ${{ secrets.IOS_DIST_CERTIFICATE_BASE64 }}
+          CERTIFICATE_PASSWORD: ${{ secrets.IOS_DIST_CERTIFICATE_PASSWORD }}
+          PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          KEYCHAIN_PASSWORD: ${{ secrets.IOS_KEYCHAIN_PASSWORD }}
+        run: |
+          set -e
+          KEYCHAIN_PATH="$RUNNER_TEMP/signing.keychain-db"
+          echo -n "$CERTIFICATE_BASE64" | base64 --decode -o "$RUNNER_TEMP/dist.p12"
+          mkdir -p ~/Library/MobileDevice/"Provisioning Profiles"
+          echo -n "$PROFILE_BASE64" | base64 --decode -o ~/Library/MobileDevice/"Provisioning Profiles"/profile.mobileprovision
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$RUNNER_TEMP/dist.p12" -P "$CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH" > /dev/null
+          security list-keychain -d user -s "$KEYCHAIN_PATH" $(security list-keychains -d user | sed 's/"//g')
+      - name: Archive
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          PROFILE_NAME: ${{ secrets.IOS_PROVISIONING_PROFILE_NAME }}
+        run: |
+          xcodebuild archive -project FamilyHealth.xcodeproj -scheme FamilyHealth -configuration Release \
+            -destination generic/platform=iOS -archivePath build/FamilyHealth.xcarchive \
+            CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="$TEAM_ID" APP_PROFILE="$PROFILE_NAME" CODE_SIGN_IDENTITY="Apple Distribution"
+      - name: Xuất .ipa
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          PROFILE_NAME: ${{ secrets.IOS_PROVISIONING_PROFILE_NAME }}
+        run: |
+          cat > exportOptions.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>provisioningProfiles</key><dict><key>com.denncoffee.familyhealthvault</key><string>$PROFILE_NAME</string></dict>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath build/FamilyHealth.xcarchive -exportPath build/export -exportOptionsPlist exportOptions.plist
+          ls -la build/export
+      - name: Tải lên App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          ASC_KEY_BASE64: ${{ secrets.ASC_API_KEY_BASE64 }}
+        run: |
+          set -eo pipefail
+          mkdir -p ~/.appstoreconnect/private_keys
+          echo -n "$ASC_KEY_BASE64" | base64 --decode -o ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          xcrun altool --upload-app -f "$(find build/export -maxdepth 1 -iname '*.ipa' | head -1)" -t ios \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" 2>&1 | tee altool.log
+          # altool có thể thoát mã 0 dù tải lên thất bại.
+          if grep -q "UPLOAD FAILED" altool.log; then exit 1; fi
+      - name: Xoá keychain
+        if: always()
+        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true

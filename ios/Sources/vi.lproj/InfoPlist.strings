@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "Camera dùng để chụp phiếu xét nghiệm. Ảnh chỉ nằm trong iPhone này.";
+"NSFaceIDUsageDescription" = "Face ID giữ kín hồ sơ sức khoẻ của gia đình bạn.";
+"NSPhotoLibraryUsageDescription" = "Chọn ảnh phiếu xét nghiệm. Ảnh chỉ nằm trong iPhone này.";
