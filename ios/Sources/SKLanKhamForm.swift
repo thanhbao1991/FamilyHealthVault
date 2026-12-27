@@ -18,6 +18,7 @@ struct SKNhapLanKham: Identifiable {
     var dong: [SKDongNhap] = []
     var ghiChuQuet: [String] = []
     var hoTenTrenPhieu: String?
+    var nguoi = SKNguoiTrenPhieu()
     /// Ảnh vừa quét — cất làm ảnh phiếu sau khi lưu.
     var anh: [Data] = []
 
@@ -37,6 +38,7 @@ struct SKNhapLanKham: Identifiable {
         n.dong = p.ketQuas.map { SKDongNhap(tu: $0) }
         n.ghiChuQuet = p.ghiChu
         n.hoTenTrenPhieu = p.hoTenTrenPhieu
+        n.nguoi = p.nguoi
         n.anh = anh
         return n
     }
@@ -148,6 +150,7 @@ struct SKLanKhamForm: View {
     @State private var dangLuu = false
     @State private var loi: String?
     @State private var chonChiSo = false
+    @State private var boSung: SKHoiBoSung?
     @State private var themAnh: [PhotosPickerItem] = []
     var daLuu: (() async -> Void)? = nil
 
@@ -195,6 +198,7 @@ struct SKLanKhamForm: View {
                 }
                 .environmentObject(store)
             }
+            .sheet(item: $boSung, onDismiss: { dismiss() }) { SKBoSungHoSo(hoi: $0).environmentObject(store) }
             .onChange(of: themAnh) { ds in
                 guard !ds.isEmpty else { return }
                 Task { await napAnh(ds) }
@@ -208,8 +212,8 @@ struct SKLanKhamForm: View {
         guard let tenPhieu = nhap.hoTenTrenPhieu?.skNil, let nguoi = store.thanhViens.first(where: { $0.id == nhap.thanhVienId }) else {
             return nil
         }
-        let a = tenPhieu.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "vi_VN"))
-        let b = nguoi.hoTen.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "vi_VN"))
+        let a = SKDanhMuc.chuanHoaTen(tenPhieu)
+        let b = SKDanhMuc.chuanHoaTen(nguoi.hoTen)
         if a.contains(b) || b.contains(a) { return nil }
         return T("Tên trên phiếu: \(tenPhieu) — đang lưu cho \(nguoi.tenHienThi). Kiểm tra đúng người chưa.", "Name on the report: \(tenPhieu). You are saving it for \(nguoi.tenHienThi). Is this the right person?")
     }
@@ -294,6 +298,16 @@ struct SKLanKhamForm: View {
         }
     }
 
+    /// Phiếu có thông tin mà hồ sơ còn thiếu → hỏi sau khi đã lưu xong lần khám.
+    private func goiYBoSung() -> SKHoiBoSung? {
+        guard let nguoi = store.thanhViens.first(where: { $0.id == nhap.thanhVienId }) else { return nil }
+        let ds = SKGoiYHoSo.tim(tv: nguoi, nguoi: nhap.nguoi, chanDoan: nhap.chanDoan, ngay: nhap.ngayKham)
+        guard !ds.isEmpty else { return nil }
+        return SKHoiBoSung(nguoi: nguoi, ds: ds, canhBao: canhBaoTen == nil ? nil : nhap.hoTenTrenPhieu.map {
+            T("Tên trên phiếu là \($0). Đúng là \(nguoi.tenHienThi) thì mới bật.", "The name on the report is \($0). Turn these on only if this is \(nguoi.tenHienThi).")
+        })
+    }
+
     private func napAnh(_ ds: [PhotosPickerItem]) async {
         themAnh = []
         for item in ds {
@@ -322,6 +336,8 @@ struct SKLanKhamForm: View {
                 loi = T("Đã lưu lần khám nhưng \(loiAnh) ảnh chưa lưu được, thêm lại ở màn chi tiết.", "The visit was saved, but \(skDem(loiAnh, "photo")) could not be. Add them again from the visit page.")
                 nhap.anh = []
                 nhap.lanKhamId = daLuuLk.id
+            } else if let hoi = goiYBoSung() {
+                boSung = hoi   // đóng màn hỏi thì đóng luôn form
             } else {
                 dismiss()
             }

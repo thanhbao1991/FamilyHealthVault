@@ -9,6 +9,23 @@ final class DiMotVongTests: XCTestCase {
     func testViet() { diMotVong("vi", "vi_VN") }
     func testAnh() { diMotVong("en", "en_US") }
 
+    /// Máy mới chưa có gì: phải thấy ngay chỗ nhập dữ liệu từ máy cũ và mở được màn chọn tệp.
+    func testMayMoi() {
+        continueAfterFailure = false
+        tieng = "vi"
+        buoc = 100
+        app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN", "-fhvtest.xoa", "YES", "-fhv.khoa", "NO"]
+        app.launch()
+        cham(app.buttons["Tôi đã hiểu, bắt đầu"])
+        cho(app.buttons["Nhập dữ liệu từ máy khác"])
+        sleep(1)
+        chup("may-moi")
+        app.buttons["Nhập dữ liệu từ máy khác"].tap()
+        sleep(5)
+        chup("chon-tep")
+    }
+
     private func diMotVong(_ t: String, _ vung: String) {
         continueAfterFailure = false
         tieng = t
@@ -47,7 +64,7 @@ final class DiMotVongTests: XCTestCase {
 
         tab("them")
         chup("them")
-        for ten in [c("Thẻ khẩn cấp", "Emergency card"), c("Nhắc hẹn & thông báo", "Reminders"), c("Sao lưu & chia sẻ", "Backup & sharing"),
+        for ten in [c("Thẻ khẩn cấp", "Emergency card"), c("Nhắc hẹn & thông báo", "Reminders"), c("Sao lưu & chuyển máy", "Backup & transfer"),
                     c("Cài đặt", "Settings"), c("Nguồn tham khảo", "Medical sources"), c("Giới thiệu & lưu ý", "About & disclaimer")] {
             let nut = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", ten)).firstMatch
             if !nut.waitForExistence(timeout: 10) || !nut.isHittable { app.swipeDown() }
@@ -65,6 +82,7 @@ final class DiMotVongTests: XCTestCase {
         cham(app.buttons[c("Đóng", "Close")].firstMatch)
 
         themNguoi()
+        boSungHoSo()
         lanKhamNhapTay()
     }
 
@@ -105,6 +123,24 @@ final class DiMotVongTests: XCTestCase {
         cho(app.buttons["Zoe Test"].firstMatch)
         sleep(1)
         chup("nguoi-moi")
+    }
+
+    /// Zoe chưa có cân nặng: ghi cân nặng vào nhật ký thì app hỏi thêm vào hồ sơ.
+    private func boSungHoSo() {
+        tab("theoDoi")
+        cham(app.buttons[c("Ghi nhật ký (nhiệt độ, triệu chứng)", "Add a diary entry")])
+        let o = app.textFields[c("Cân nặng", "Weight")]
+        cham(o)
+        o.typeText(c("52", "115"))
+        cham(app.buttons[c("Lưu", "Save")])
+        cho(app.buttons[c("Thêm vào hồ sơ", "Add to profile")])
+        sleep(1)
+        chup("bo-sung-ho-so")
+        cham(app.buttons[c("Thêm vào hồ sơ", "Add to profile")])
+        cho(app.buttons["tab-tongQuan"])
+        sleep(1)
+        tab("tongQuan")
+        chup("sau-bo-sung")
     }
 
     private func lanKhamNhapTay() {

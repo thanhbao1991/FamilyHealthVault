@@ -90,7 +90,7 @@ def ho_so():
         "Family Health Folder is a private record keeper for lab results, visits, medicines and vaccines. It has no sign-in, no server and no network calls: everything stays on the device.\n\n"
         "HOW TO TRY IT: on the first screen tap 'Explore with sample data'. It fills the app with fictional people and results.\n"
         "- Records > Add a visit > Scan a report: text is read on the device with Apple's Vision framework, and the user must review every line before saving.\n"
-        "- More > Report for your doctor: PDF summary. More > Backup & sharing: password-protected file (CryptoKit, part of iOS).\n\n"
+        "- More > Report for your doctor: PDF summary. More > Backup & transfer: password-protected file (CryptoKit, part of iOS).\n\n"
         "MEDICAL CONTENT: the app is a log, not a medical device. It measures nothing with the phone's sensors, gives no diagnosis and no dosage. "
         "The first screen, the Overview tab, the PDF report and the About page all say to ask a doctor before making medical decisions.\n"
         "- In every region except Vietnam, results are only compared with the reference range printed on the user's own report (in range / out of range).\n"

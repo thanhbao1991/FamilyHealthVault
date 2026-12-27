@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Tab Tổng quan: tình hình người đang xem — đánh giá chung, cảnh báo, chỉ số đáng chú ý, câu hỏi cho bác sĩ, lịch sắp tới.
 struct SKTongQuanView: View {
@@ -43,7 +44,7 @@ struct SKTongQuanView: View {
             if let loi = store.loi {
                 SKLoiView(loi: loi) { Task { await store.taiDau() } }
             } else {
-                SKChaoMung(them: { themNguoi = true })
+                SKChaoMung(them: { themNguoi = true }, nhan: { store.tepNhan = SKTepNhan(url: $0) })
             }
         } else if let tt = store.tomTat, let nguoi = store.dangChon {
             SKTheTongQuan(tt: tt, nguoi: nguoi, mau: store.mau(nguoi))
@@ -72,6 +73,8 @@ struct SKTongQuanView: View {
 
 private struct SKChaoMung: View {
     let them: () -> Void
+    let nhan: (URL) -> Void
+    @State private var chonTep = false
 
     var body: some View {
         SKThe {
@@ -84,6 +87,21 @@ private struct SKChaoMung: View {
                     Label(T("Thêm thành viên đầu tiên", "Add the first person"), systemImage: "person.badge.plus")
                 }
                 .buttonStyle(SKNutChinh())
+                Button { chonTep = true } label: {
+                    Label(T("Nhập dữ liệu từ máy khác", "Import from another iPhone"), systemImage: "square.and.arrow.down")
+                }
+                .buttonStyle(SKNutPhu())
+                Text(T("Ở máy cũ: vào Thêm › Sao lưu & chuyển máy, bấm Xuất tệp rồi gửi tệp sang đây.",
+                       "On your old iPhone, open More › Backup & transfer, tap Export file and send it here."))
+                    .font(SK.font(.caption))
+                    .foregroundStyle(SK.chuPhu)
+            }
+        }
+        .fileImporter(isPresented: $chonTep, allowedContentTypes: [.skSaoLuu, .data]) { kq in
+            guard case .success(let u) = kq else { return }
+            Task {
+                try? await Task.sleep(nanoseconds: 500_000_000)   // chờ màn chọn tệp đóng hẳn mới mở màn nhập
+                nhan(u)
             }
         }
     }

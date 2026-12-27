@@ -26,6 +26,8 @@ struct SKThanhVien: SKBanGhi, Identifiable, Hashable {
     var lienHeSdt: String?
     var thuTu: Int?
     var suaLuc: Double?
+    /// Gợi ý bổ sung hồ sơ đã từ chối (xem `SKGoiYHoSo.id`).
+    var boQua: [String]?
     // tính lại
     var soLanKham: Int?
     var lanKhamGanNhat: String?
@@ -138,6 +140,7 @@ struct SKPhieuDoc {
     var hoTenTrenPhieu: String?
     var ketQuas: [SKKetQua]
     var ghiChu: [String]
+    var nguoi = SKNguoiTrenPhieu()
 }
 
 struct SKDiem: Hashable {

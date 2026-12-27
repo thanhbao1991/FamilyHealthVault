@@ -211,6 +211,15 @@ struct SKXuHuongChiTiet: View {
     let x: SKXuHuong
     @State private var chon: SKDiem?
 
+    private var chuThich: String {
+        let cham = T("Chạm vào biểu đồ để xem từng lần đo.", "Tap the chart to see each result.")
+        switch (x.thamChieuThap != nil, x.thamChieuCao != nil) {
+        case (true, true): return cham + " " + T("Dải xanh nhạt là khoảng tham chiếu.", "The light green band is the reference range.")
+        case (false, false): return cham
+        default: return cham + " " + T("Đường nét đứt là ngưỡng tham chiếu.", "The dashed line is the reference limit.")
+        }
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
@@ -219,7 +228,7 @@ struct SKXuHuongChiTiet: View {
                         dauThe
                         SKBieuDo(x: x, nho: false, chon: $chon)
                             .frame(height: 240)
-                        Text(T("Chạm vào biểu đồ để xem từng lần đo. Dải xanh nhạt là khoảng tham chiếu.", "Tap the chart to see each result. The light green band is the reference range."))
+                        Text(chuThich)
                             .font(SK.font(.caption2))
                             .foregroundStyle(SK.chuPhu)
                     }

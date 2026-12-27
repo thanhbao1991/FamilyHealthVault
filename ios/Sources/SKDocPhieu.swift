@@ -24,6 +24,7 @@ struct SKPhieuTho: Equatable {
     var bacSi: String?
     var chanDoan: String?
     var hoTen: String?
+    var nguoi = SKNguoiTrenPhieu()
     var dong: [Dong] = []
 }
 
@@ -109,6 +110,7 @@ enum SKDocPhieu {
         var kq = SKPhieuTho()
         for (i, h) in hang.enumerated() {
             docDauPhieu(h, i, &kq)
+            docNguoi(h, i, &kq.nguoi)
             if let d = docDong(h) { kq.dong.append(d) }
         }
         return kq
@@ -252,7 +254,7 @@ enum SKDocPhieu {
     }
 
     /// Chữ đứng sau nhãn, dừng ở mẩu kế tiếp (hai dấu cách).
-    private static func sau(_ h: String, _ nhan: String) -> String? {
+    static func sau(_ h: String, _ nhan: String) -> String? {
         guard let r = h.range(of: nhan, options: .regularExpression) else { return nil }
         let con = h[r.upperBound...].components(separatedBy: "  ").first { $0.skNil != nil }
         guard let c = con?.skCat(120), c.contains(where: \.isLetter) else { return nil }
@@ -297,7 +299,8 @@ enum SKDocPhieu {
             return n.contains("ns1") || n.contains("dengue") || n.contains("sot xuat huyet")
         }
         var kq = SKPhieuDoc(ngayKham: p.ngayKham.map { SKNgay.vietNgay($0) }, coSoYTe: p.coSoYTe, bacSi: p.bacSi, chanDoan: p.chanDoan,
-                            hoTenTrenPhieu: p.hoTen, ketQuas: [], ghiChu: [])
+                            hoTenTrenPhieu: p.hoTen, ketQuas: [], ghiChu: [], nguoi: p.nguoi)
+        let gioiTinh = gioiTinh ?? p.nguoi.gioiTinh   // hồ sơ chưa có giới tính thì theo phiếu để chọn đúng khoảng nam/nữ
         var daCo: Set<String> = []
         var chuaNhanDien = 0
         for d in p.dong {

@@ -101,7 +101,7 @@ struct SKThemView: View {
                     Divider().padding(.leading, 52)
                     NavigationLink { SKNhacHenView() } label: { SKDongMenu(icon: "bell.badge.fill", chu: T("Nhắc hẹn & thông báo", "Reminders"), phu: "\(store.nhacHen.count)") }
                     Divider().padding(.leading, 52)
-                    NavigationLink { SKSaoLuuView() } label: { SKDongMenu(icon: "arrow.triangle.2.circlepath", chu: T("Sao lưu & chia sẻ", "Backup & sharing"), phu: nil) }
+                    NavigationLink { SKSaoLuuView() } label: { SKDongMenu(icon: "arrow.triangle.2.circlepath", chu: T("Sao lưu & chuyển máy", "Backup & transfer"), phu: nil) }
                     Divider().padding(.leading, 52)
                     NavigationLink { SKCaiDatView() } label: { SKDongMenu(icon: "gearshape.fill", chu: T("Cài đặt", "Settings"), phu: nil) }
                     Divider().padding(.leading, 52)
@@ -231,7 +231,7 @@ struct SKThanhVienForm: View {
     @State private var loi: String?
     @State private var hoiXoa = false
 
-    private static let nhomMau = ["", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]
+    private static let nhomMau = ["", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "A", "B", "AB", "O"]
 
     init(tv: SKThanhVien?) {
         let v = tv ?? SKThanhVien(id: nil, hoTen: "")
@@ -255,7 +255,7 @@ struct SKThanhVienForm: View {
                     }
                     Picker(T("Nhóm máu", "Blood type"), selection: $tv.nhomMau.skChu) {
                         ForEach(Self.nhomMau, id: \.self) { n in
-                            Text(n.isEmpty ? T("Chưa biết", "Unknown") : n).tag(n)
+                            Text(n.isEmpty ? T("Chưa biết", "Unknown") : n.last?.isLetter == true ? T("\(n) (chưa rõ Rh)", "\(n) (Rh unknown)") : n).tag(n)
                         }
                     }
                     SKONhapSo(nhan: T("Chiều cao", "Height"), chu: $chieuCao, donVi: DonVi.cao)

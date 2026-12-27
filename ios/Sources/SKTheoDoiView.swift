@@ -243,6 +243,7 @@ struct SKNhatKyForm: View {
     @State private var loi: String?
     @State private var canhBao: [String] = []
     @State private var hoiXoa = false
+    @State private var boSung: SKHoiBoSung?
 
     static func moi(thanhVienId: String) -> SKNhatKy {
         SKNhatKy(id: nil, thanhVienId: thanhVienId, thoiGian: SKNgay.viet(Date()), nhietDo: nil, canNangKg: nil, nhipTim: nil,
@@ -300,6 +301,7 @@ struct SKNhatKyForm: View {
             } message: {
                 Text(canhBao.joined(separator: "\n") + T("\n\nNên đưa đi khám ngay, đừng chờ.", "\n\nPlease see a doctor now. Do not wait."))
             }
+            .sheet(item: $boSung, onDismiss: { dismiss() }) { SKBoSungHoSo(hoi: $0).environmentObject(store) }
             .confirmationDialog(T("Xoá lần ghi này?", "Delete this entry?"), isPresented: $hoiXoa, titleVisibility: .visible) {
                 Button(T("Xoá", "Delete"), role: .destructive) { Task { await xoa() } }
                 Button(T("Huỷ", "Cancel"), role: .cancel) {}
@@ -399,6 +401,13 @@ struct SKNhatKyForm: View {
             if (daLuu.mucDo ?? 0) >= 4 && !cb.isEmpty {
                 canhBao = cb
             } else {
+                if let tv = store.thanhViens.first(where: { $0.id == gui.thanhVienId }), let can = gui.canNangKg {
+                    let ds = SKGoiYHoSo.tim(tv: tv, nguoi: SKNguoiTrenPhieu(canNangKg: can), ngay: thoiGian)
+                    if !ds.isEmpty {
+                        boSung = SKHoiBoSung(nguoi: tv, ds: ds)   // đóng màn hỏi thì đóng luôn form
+                        return
+                    }
+                }
                 dismiss()
             }
         case .failure(let e):

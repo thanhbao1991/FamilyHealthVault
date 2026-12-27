@@ -63,7 +63,7 @@ enum SK {
         switch xh {
         case "cai-thien": return xanhLa
         case "xau-di": return do_
-        case "dao-dong", "thay-doi": return vang
+        case "dao-dong": return vang   // "thay-doi" vẫn trong khoảng bình thường hoặc không có khoảng: để màu trung tính
         default: return chuPhu
         }
     }
@@ -354,6 +354,7 @@ struct SKONhapSo: View {
                 .keyboardType(banPhim)
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 110)
+                .accessibilityLabel(nhan)
             if !donVi.isEmpty {
                 Text(donVi).font(SK.font(.footnote)).foregroundStyle(SK.chuPhu).frame(minWidth: 34, alignment: .leading)
             }

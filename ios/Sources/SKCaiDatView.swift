@@ -89,6 +89,16 @@ struct SKSaoLuuView: View {
     var body: some View {
         Form {
             Section {
+                SKBuoc(so: 1, chu: T("Máy cũ: đặt mật khẩu, bấm Xuất tệp, rồi gửi tệp qua AirDrop, Zalo hoặc cất vào ứng dụng Tệp.",
+                                     "Old iPhone: set a password, tap Export file, then send it by AirDrop or Messages, or keep it in the Files app."))
+                SKBuoc(so: 2, chu: T("Máy mới: cài Family Health Folder, bấm Nhập dữ liệu từ máy khác rồi chọn tệp đó.",
+                                     "New iPhone: install Family Health Folder, tap Import from another iPhone and choose that file."))
+                SKBuoc(so: 3, chu: T("Gõ đúng mật khẩu. Hồ sơ, ảnh phiếu, thuốc và lịch nhắc có đủ ở máy mới.",
+                                     "Type the same password. Records, photos, medicines and reminders are all on the new iPhone."))
+            } header: {
+                Text(T("Chuyển sang máy khác", "Move to another iPhone"))
+            }
+            Section {
                 SecureField(T("Đặt mật khẩu (ít nhất 6 ký tự)", "Set a password (at least 6 characters)"), text: $matKhau)
                     .textContentType(.newPassword)
                 SecureField(T("Nhập lại mật khẩu", "Enter it again"), text: $nhapLai)
@@ -96,34 +106,38 @@ struct SKSaoLuuView: View {
                 Button {
                     Task { await tao() }
                 } label: {
-                    if dangTao { ProgressView() } else { Label(T("Tạo tệp sao lưu", "Create backup file"), systemImage: "square.and.arrow.down.on.square") }
+                    if dangTao { ProgressView() } else { Label(T("Xuất tệp", "Export file"), systemImage: "square.and.arrow.up.on.square") }
                 }
                 .disabled(dangTao || store.thanhViens.isEmpty)
                 if let tep {
-                    ShareLink(item: tep) { Label(T("Lưu hoặc gửi tệp vừa tạo", "Save or send the new file"), systemImage: "square.and.arrow.up") }
+                    ShareLink(item: tep) { Label(T("Gửi hoặc cất tệp vừa xuất", "Send or save the exported file"), systemImage: "square.and.arrow.up") }
                         .font(SK.font(.body, .semibold))
                 }
             } header: {
-                Text(T("Tạo bản sao lưu", "Make a backup"))
+                Text(T("Xuất tệp (máy này)", "Export (this iPhone)"))
             } footer: {
                 Text(T("Tệp gồm toàn bộ hồ sơ và ảnh phiếu, khoá bằng mật khẩu này. Quên mật khẩu thì không ai mở được. Gửi tệp cho vợ/chồng để cùng có hồ sơ, hoặc cất vào ứng dụng Tệp.",
                        "The file holds all records and photos, locked with this password. If you forget it, nobody can open the file. Send it to your partner so you both have the records, or keep it in the Files app."))
             }
             Section {
-                Button { chonTep = true } label: { Label(T("Chọn tệp sao lưu", "Choose a backup file"), systemImage: "folder") }
+                Button { chonTep = true } label: { Label(T("Nhập dữ liệu từ máy khác", "Import from another iPhone"), systemImage: "square.and.arrow.down") }
             } header: {
-                Text(T("Khôi phục hoặc gộp", "Restore or merge"))
+                Text(T("Nhập tệp", "Import"))
             } footer: {
-                Text(T("Gộp: thêm phần mới từ tệp, bản sửa sau cùng được giữ.", "Merge adds what is new in the file and keeps the latest edits."))
+                Text(T("Máy đã có hồ sơ thì chọn được: gộp thêm phần mới (giữ bản sửa sau cùng) hoặc thay toàn bộ.", "If this iPhone already has records, you can merge what is new (the latest edits are kept) or replace everything."))
             }
         }
         .scrollContentBackground(.hidden)
         .background(SK.nen)
-        .navigationTitle(T("Sao lưu & chia sẻ", "Backup & sharing"))
+        .navigationTitle(T("Sao lưu & chuyển máy", "Backup & transfer"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .fileImporter(isPresented: $chonTep, allowedContentTypes: [.skSaoLuu, .data]) { kq in
-            if case .success(let u) = kq { khoiPhuc = SKTepNhan(url: u) }
+            guard case .success(let u) = kq else { return }
+            Task {
+                try? await Task.sleep(nanoseconds: 500_000_000)   // chờ màn chọn tệp đóng hẳn mới mở màn nhập
+                khoiPhuc = SKTepNhan(url: u)
+            }
         }
         .sheet(item: $khoiPhuc) { t in
             NavigationStack { SKKhoiPhucView(tep: t.url) }
@@ -178,6 +192,7 @@ struct SKKhoiPhucView: View {
     @State private var dangMo = false
     @State private var hoiThay = false
     @State private var loi: String?
+    @State private var xong: String?
 
     var body: some View {
         Form {
@@ -200,8 +215,9 @@ struct SKKhoiPhucView: View {
                     LabeledContent(T("Ảnh phiếu", "Photos"), value: "\(goi.duLieu.lanKhams.reduce(0) { $0 + ($1.teps?.count ?? 0) })")
                 }
                 Section {
-                    Button(store.thanhViens.isEmpty ? T("Khôi phục vào máy này", "Restore to this iPhone") : T("Gộp vào hồ sơ đang có", "Merge with my records")) {
-                        Task { await nhan(gop: true) }
+                    Button(store.thanhViens.isEmpty ? T("Nhập vào máy này", "Import to this iPhone") : T("Gộp vào hồ sơ đang có", "Merge with my records")) {
+                        // Máy trống thì nhận nguyên tệp, kẻo người từng bị xoá ở máy này không trở lại.
+                        Task { await nhan(gop: !store.thanhViens.isEmpty) }
                     }
                     if !store.thanhViens.isEmpty {
                         Button(T("Thay toàn bộ bằng tệp này", "Replace everything with this file"), role: .destructive) { hoiThay = true }
@@ -211,7 +227,7 @@ struct SKKhoiPhucView: View {
         }
         .scrollContentBackground(.hidden)
         .background(SK.nen)
-        .navigationTitle(T("Khôi phục", "Restore"))
+        .navigationTitle(T("Nhập dữ liệu", "Import"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("Đóng", "Close")) { dismiss() } } }
         .confirmationDialog(T("Thay toàn bộ dữ liệu đang có?", "Replace all current data?"), isPresented: $hoiThay, titleVisibility: .visible) {
@@ -220,7 +236,12 @@ struct SKKhoiPhucView: View {
         } message: {
             Text(T("Dữ liệu đang có trong máy này sẽ mất.", "The data now on this iPhone will be lost."))
         }
-        .alert(T("Chưa khôi phục được", "Could not restore"), isPresented: Binding(get: { loi != nil }, set: { if !$0 { loi = nil } })) {
+        .alert(T("Đã nhập xong", "Import finished"), isPresented: Binding(get: { xong != nil }, set: { if !$0 { xong = nil } })) {
+            Button("OK", role: .cancel) { dismiss() }
+        } message: {
+            Text(xong ?? "")
+        }
+        .alert(T("Chưa nhập được", "Could not import"), isPresented: Binding(get: { loi != nil }, set: { if !$0 { loi = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(loi ?? "")
@@ -250,10 +271,27 @@ struct SKKhoiPhucView: View {
             // Tệp mở từ Zalo/Tin nhắn được iOS chép vào Documents/Inbox — nhập xong thì dọn.
             if tep.path.contains("/Documents/Inbox/") { try? FileManager.default.removeItem(at: tep) }
             await store.sauKhiSua()
-            dismiss()
+            let nguoi = store.thanhViens.count
+            let kham = store.thanhViens.reduce(0) { $0 + ($1.soLanKham ?? 0) }
+            xong = T("Máy này đang có \(nguoi) thành viên, \(kham) lần khám.", "This iPhone now has \(nguoi == 1 ? "1 person" : "\(nguoi) people") and \(skDem(kham, "visit")).")
         case .failure(let e):
             loi = e.thongBao
         }
+    }
+}
+
+/// Một bước hướng dẫn có số thứ tự.
+struct SKBuoc: View {
+    let so: Int
+    let chu: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Text("\(so)").font(SK.font(.footnote, .bold)).foregroundStyle(Color.white)
+                .frame(width: 24, height: 24).background(Circle().fill(SK.chinh))
+            Text(chu).font(SK.font(.subheadline)).foregroundStyle(SK.chu)
+        }
+        .padding(.vertical, 2)
     }
 }
 
