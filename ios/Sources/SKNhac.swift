@@ -22,7 +22,8 @@ enum SKNhac {
         let sapXep: Date
     }
 
-    static func dongBo(_ ds: [SKNhacHen]) async {
+    /// `hoi` = được phép hiện hộp xin quyền: chỉ khi người dùng vừa đặt lịch nhắc mới hoặc bật công tắc, không hỏi lúc mở app.
+    static func dongBo(_ ds: [SKNhacHen], hoi: Bool = false) async {
         let tt = UNUserNotificationCenter.current()
         let cho = await tt.pendingNotificationRequests()
         let cu = cho.map { $0.identifier }.filter { $0.hasPrefix(tienTo) }
@@ -30,7 +31,7 @@ enum SKNhac {
         guard bat, !ds.isEmpty else { return }
 
         var caiDat = await tt.notificationSettings()
-        if caiDat.authorizationStatus == .notDetermined {
+        if hoi, caiDat.authorizationStatus == .notDetermined {
             _ = try? await tt.requestAuthorization(options: [.alert, .sound, .badge])
             caiDat = await tt.notificationSettings()
         }

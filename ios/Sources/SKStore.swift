@@ -94,10 +94,11 @@ final class SKStore: ObservableObject {
         }
     }
 
-    func taiNhacHen() async {
+    func taiNhacHen(vuaSua: Bool = false) async {
         if case .success(let ds) = await api.nhacHen() {
+            let cu = Set(nhacHen.map(\.id))
             nhacHen = ds
-            await SKNhac.dongBo(ds)
+            await SKNhac.dongBo(ds, hoi: vuaSua && ds.contains { !cu.contains($0.id) })
         }
     }
 
@@ -105,7 +106,7 @@ final class SKStore: ObservableObject {
     func sauKhiSua() async {
         await taiThanhVien()
         await taiNguoiDangChon()
-        await taiNhacHen()
+        await taiNhacHen(vuaSua: true)
     }
 
     // MARK: Thành viên

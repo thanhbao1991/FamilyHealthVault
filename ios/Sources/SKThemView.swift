@@ -372,6 +372,14 @@ struct SKNhacHenView: View {
         List {
             Section {
                 Toggle(T("Thông báo nhắc trên máy này", "Reminders on this iPhone"), isOn: $bat)
+                if bat && quyen == .notDetermined && !store.nhacHen.isEmpty {
+                    Button(T("Cho phép thông báo", "Allow notifications")) {
+                        Task {
+                            await SKNhac.dongBo(store.nhacHen, hoi: true)
+                            await docQuyen()
+                        }
+                    }
+                }
                 if quyen == .denied {
                     Button(T("Thông báo đang bị tắt — mở Cài đặt", "Notifications are off — open Settings")) {
                         if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
@@ -402,7 +410,7 @@ struct SKNhacHenView: View {
         .onChange(of: bat) { v in
             SKNhac.bat = v
             Task {
-                await SKNhac.dongBo(store.nhacHen)
+                await SKNhac.dongBo(store.nhacHen, hoi: v)
                 await docQuyen()
             }
         }

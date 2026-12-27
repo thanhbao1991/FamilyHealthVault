@@ -265,18 +265,11 @@ struct SKManChao: View {
                     dong("iphone.gen3", T("Dữ liệu ở trong máy bạn", "Your data stays on your iPhone"),
                          T("Không tài khoản, không máy chủ, không quảng cáo. Muốn chuyển máy hay chia sẻ thì tạo tệp sao lưu có mật khẩu.",
                            "No account, no server, no ads. To move or share it, make a password-protected backup file."))
-                    HStack(alignment: .top, spacing: 10) {
-                        Image(systemName: "stethoscope").foregroundStyle(SK.sanHo)
-                        Text(T("App chỉ giúp lưu và so sánh kết quả, không chẩn đoán và không thay bác sĩ. Luôn hỏi bác sĩ trước khi quyết định điều trị. Trường hợp khẩn cấp hãy gọi cấp cứu.",
-                               "This app only helps you store and compare results. It does not diagnose and does not replace a doctor. Always ask a doctor before making medical decisions. In an emergency, call your local emergency number."))
-                            .font(SK.font(.footnote)).foregroundStyle(SK.chu).fixedSize(horizontal: false, vertical: true)
-                    }
-                    .padding(14)
-                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(SK.sanHo.opacity(0.10)))
                 }
                 .padding(24)
             }
             VStack(spacing: 10) {
+                luuY
                 Button(action: xong) { Text(T("Tôi đã hiểu, bắt đầu", "I understand, get started")) }
                     .buttonStyle(SKNutChinh())
                 Button {
@@ -297,6 +290,18 @@ struct SKManChao: View {
             .padding(.vertical, 12)
         }
         .background(SK.nen.ignoresSafeArea())
+    }
+
+    /// Đứng cố định ngay trên nút "Tôi đã hiểu" để máy nhỏ cũng thấy trọn.
+    private var luuY: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "stethoscope").foregroundStyle(SK.sanHo)
+            Text(T("App chỉ giúp lưu và so sánh kết quả, không chẩn đoán và không thay bác sĩ. Luôn hỏi bác sĩ trước khi quyết định điều trị. Trường hợp khẩn cấp hãy gọi cấp cứu.",
+                   "This app only helps you store and compare results. It does not diagnose and does not replace a doctor. Always ask a doctor before making medical decisions. In an emergency, call your local emergency number."))
+                .font(SK.font(.footnote)).foregroundStyle(SK.chu).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(SK.sanHo.opacity(0.10)))
     }
 
     private func dong(_ icon: String, _ tieuDe: String, _ moTa: String) -> some View {

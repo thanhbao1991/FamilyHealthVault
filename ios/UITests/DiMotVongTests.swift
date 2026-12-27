@@ -133,7 +133,11 @@ final class DiMotVongTests: XCTestCase {
 
     /// Máy ảo trên runner Intel chậm: chờ tới một phút.
     private func cho(_ e: XCUIElement, _ dong: UInt = #line) {
-        if e.waitForExistence(timeout: 60) { return }
+        for _ in 0..<12 {
+            if e.waitForExistence(timeout: 5) { return }
+            let hop = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch   // hộp xin quyền của iOS
+            if hop.exists { chup("hop-he-thong"); hop.buttons.element(boundBy: 1).tap() }
+        }
         chup("HONG")
         print("CÁC NÚT:", app.buttons.allElementsBoundByIndex.map(\.label), "CHỮ:", app.staticTexts.allElementsBoundByIndex.prefix(60).map(\.label))
         XCTFail("Không thấy \(e)", line: dong)

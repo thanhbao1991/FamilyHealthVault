@@ -266,6 +266,7 @@ struct SKAvatar: View {
             .foregroundStyle(Color.white)
             .frame(width: co, height: co)
             .background(Circle().fill(mau))
+            .accessibilityHidden(true)   // chữ cái trang trí, tên đã đọc ở bên cạnh
     }
 }
 
