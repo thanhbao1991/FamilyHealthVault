@@ -256,8 +256,9 @@ struct SKAvatar: View {
 
     private var chuDau: String {
         let tu = ten.split(separator: " ")
-        guard let cuoi = tu.last?.first else { return "?" }
-        return String(cuoi).uppercased()
+        // Tên Việt gọi bằng chữ cuối, tên Anh bằng chữ đầu.
+        guard let chu = (Ngon.laViet ? tu.last : tu.first)?.first else { return "?" }
+        return String(chu).uppercased()
     }
 
     var body: some View {

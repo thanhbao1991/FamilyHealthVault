@@ -476,7 +476,10 @@ enum SKThuNghiem {
 
     static func chuanBi() {
         #if DEBUG
-        if ud.bool(forKey: "fhvtest.xoa") { try? FileManager.default.removeItem(at: SKKho.thuMucChinh) }
+        if ud.bool(forKey: "fhvtest.xoa") {
+            try? FileManager.default.removeItem(at: SKKho.thuMucChinh)
+            ud.removeObject(forKey: "fhv.daChao")   // hiện lại màn chào như máy mới
+        }
         #endif
     }
 
