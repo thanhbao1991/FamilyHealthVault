@@ -24,7 +24,7 @@ actor SKKho {
     static let khoaVaoSaoLuuMay = "fhv.vaoSaoLuuMay"
     static let tepToiDa = 10 * 1024 * 1024
 
-    let goc: URL
+    nonisolated let goc: URL
     private var dl = SKDuLieu()
     private var daNap = false
 
@@ -118,7 +118,11 @@ actor SKKho {
     func thanhViens() -> Result<[SKThanhVien], SKLoi> {
         if let e = nap() { return .failure(e) }
         let homNay = SKNgay.vietNgay(Date())
-        return .success(dl.thanhViens.sorted { ($0.thuTu ?? 0, $0.suaLuc ?? 0) < ($1.thuTu ?? 0, $1.suaLuc ?? 0) }.map { tv in
+        let theoThuTu = dl.thanhViens.sorted { (a: SKThanhVien, b: SKThanhVien) -> Bool in
+            let (x, y) = (a.thuTu ?? 0, b.thuTu ?? 0)
+            return x != y ? x < y : (a.suaLuc ?? 0) < (b.suaLuc ?? 0)
+        }
+        return .success(theoThuTu.map { (tv: SKThanhVien) -> SKThanhVien in
             var v = tv
             let lans = dl.lanKhams.filter { $0.thanhVienId == tv.id }
             v.soLanKham = lans.count

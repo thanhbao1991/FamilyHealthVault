@@ -28,7 +28,7 @@ targets:
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         ITSAppUsesNonExemptEncryption: false
-        LSApplicationCategoryType: public.app-category.medical
+        LSApplicationCategoryType: public.app-category.healthcare-fitness
         LSSupportsOpeningDocumentsInPlace: false
         NSCameraUsageDescription: The camera is used to scan lab reports. Photos stay on this iPhone.
         NSFaceIDUsageDescription: Face ID keeps your family's health records private.

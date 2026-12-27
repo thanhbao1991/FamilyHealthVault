@@ -24,7 +24,8 @@ final class DiMotVongTests: XCTestCase {
         tab("hoSo")
         chup("ho-so")
         cham(app.staticTexts[c("Khám sức khoẻ định kỳ", "Routine check-up")].firstMatch)
-        cho(app.buttons[c("Sửa", "Edit")].firstMatch)
+        cho(app.staticTexts[c("Ảnh phiếu", "Report photos")].firstMatch)
+        sleep(1)
         chup("lan-kham")
         ve()
 
