@@ -36,7 +36,8 @@ jobs:
           set -eo pipefail
           UDID=$(xcrun simctl list devices available | grep -m1 -E 'iPhone [0-9]+ \(' | grep -oE '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}')
           xcodebuild test -project FamilyHealth.xcodeproj -scheme FamilyHealth -destination "id=$UDID" \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO | tee /tmp/log.txt | grep -E "error:|warning: unre|Test Case.*(failed|passed|skipped)|Executed|VISION|\*\* " | head -200
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO OTHER_SWIFT_FLAGS="-Xfrontend -warn-long-expression-type-checking=1500" \
+            | tee /tmp/log.txt | grep -E "error:|to type-check|warning: unre|Test Case.*(failed|passed|skipped)|Executed|VISION|\*\* " | head -200
 
   # Đi một vòng app trên máy ảo, ảnh từng bước: máy to (ảnh store) và máy nhỏ nhất.
   cham:

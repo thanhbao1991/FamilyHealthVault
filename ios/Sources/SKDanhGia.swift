@@ -308,7 +308,8 @@ enum SKDanhGia {
                                     noiDung: T("Theo dõi sát, xét nghiệm lại đúng hẹn của bác sĩ.", "Watch closely and repeat the test when your doctor asks.")))
             }
         }
-        let menGan = dot.flatMap(\.ketQuas).filter { $0.ma == "AST" || $0.ma == "ALT" }.compactMap(\.giaTriChuan).max() ?? 0
+        let ketQuaGan: [SKPhanTich] = dot.flatMap(\.ketQuas).filter { $0.ma == "AST" || $0.ma == "ALT" }
+        let menGan: Double = ketQuaGan.compactMap(\.giaTriChuan).max() ?? 0
         if menGan >= 1000 {
             ds.append(SKCanhBao(mucDo: 4, tieuDe: T("Men gan tăng rất cao (\(SKSo.chu(menGan)) U/L)", "Very high liver enzymes (\(SKSo.chu(menGan)) U/L)"),
                                 noiDung: T("Cần bác sĩ đánh giá ngay. Hỏi bác sĩ trước khi dùng thuốc hạ sốt.",
@@ -318,9 +319,11 @@ enum SKDanhGia {
                                 noiDung: T("Men gan từ 400 U/L là mức cần bác sĩ đánh giá. Hỏi bác sĩ về liều thuốc hạ sốt.",
                                            "400 U/L or more needs a doctor's review. Ask about fever-medicine doses.")))
         }
-        if let nb = ngayBenh(homNay, dot.compactMap { SKNgay.doc($0.lan.ngayKhoiPhat) }.last), (3...7).contains(nb) {
+        let khoiPhat: Date? = dot.compactMap { SKNgay.doc($0.lan.ngayKhoiPhat) }.last
+        if let nb = ngayBenh(homNay, khoiPhat), nb >= 3, nb <= 7 {
+            let tieuDe = T("Hôm nay là ngày thứ \(nb) của bệnh", "Today is day \(nb) of the illness")
             ds.append(SKCanhBao(
-                mucDo: 3, tieuDe: T("Hôm nay là ngày thứ \(nb) của bệnh", "Today is day \(nb) of the illness"),
+                mucDo: 3, tieuDe: tieuDe,
                 noiDung: T("Giai đoạn nguy hiểm của sốt xuất huyết thường từ ngày 3 đến ngày 7, có thể xảy ra ngay cả khi đã hết sốt. Theo dõi sát dấu hiệu cảnh báo, uống đủ nước.",
                            "The critical phase of dengue is usually days 3 to 7 and can start even after the fever is gone. Watch for warning signs and drink enough fluids.")))
         }
@@ -332,8 +335,9 @@ enum SKDanhGia {
     static func tomTat(_ lans: [SKLanPT], _ nhatKyGanDay: [SKNhatKy], _ homNay: Date) -> SKTomTat {
         guard PhamVi.nhanXet else { return tomTatGhiChep(lans, homNay) }
         let moiNhat = lans.last { !$0.ketQuas.isEmpty }
-        let nb = ngayBenh(homNay, lans.filter { SKNgay.soNgay(tu: $0.ngay, den: homNay) <= 21 }
-            .compactMap { SKNgay.doc($0.lan.ngayKhoiPhat) }.last)
+        let ganDay: [SKLanPT] = lans.filter { SKNgay.soNgay(tu: $0.ngay, den: homNay) <= 21 }
+        let khoiPhat: Date? = ganDay.compactMap { SKNgay.doc($0.lan.ngayKhoiPhat) }.last
+        let nb = ngayBenh(homNay, khoiPhat)
         let nghi = nghiSotXuatHuyet(lans, homNay)
         var canhBao: [SKCanhBao] = []
 
